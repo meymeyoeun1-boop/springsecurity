@@ -40,9 +40,12 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void delete(Long id) {
-
+    public void delete(String sku, Long id) {
+        Product product = productRepository.findBySkuAndDeletedAtIsNull(sku)
+                .orElseThrow(() -> new RuntimeException("Product not found with id: " + id));
+        productRepository.delete(product);
     }
+
 
     @Override
     public ProductResponseDetail getById(Long id) {
@@ -83,6 +86,24 @@ public class ProductServiceImpl implements ProductService {
         if (request.stock()!=null) oldData.setStock(request.stock());
         if (request.status()!=null) oldData.setStatus(ProductStatus.valueOf(request.status()));
         return productMapper.toProductResponseDetail(productRepository.save(oldData));
+    }
+
+    @Override
+    public void active(String suk) {
+            Product product = productRepository.findBySkuAndDeletedAtIsNull(suk)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "product not found"));
+            product.setStatus(ProductStatus.ACTIVE);
+            productRepository.save(product);
+    }
+
+
+    @Override
+    public void inactive(String suk) {
+        Product product = productRepository.findBySkuAndDeletedAtIsNull(suk)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND , "product not found"));
+        product.setStatus(ProductStatus.INACTIVE);
+        productRepository.save(product);
+
     }
 
 

@@ -46,5 +46,20 @@ public class ProductController {
         return productService.update(request, id);
     }
 
-    
+    @ResponseStatus(HttpStatus.OK)
+    @PatchMapping("/{sku}/active")
+    void active(@PathVariable String sku){
+        productService.active(sku);
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @PatchMapping("/{sku}/inactive")
+    void inactive(@PathVariable String sku){
+        productService.inactive(sku);
+    }
+    @ResponseStatus(HttpStatus.OK)
+    @DeleteMapping("/{sku}")
+    void delete(@PathVariable String sku, Long id){
+        productService.delete(sku,id);
+    }
 }

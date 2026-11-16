@@ -21,13 +21,18 @@ public interface ProductService {
 
     ProductResponseDetail update(Long id,ProductRequest request);
 
-    void delete(Long id);
+    void delete(String sku, Long id);
 
     ProductResponseDetail getById(Long id);
 
     ProductResponseDetail create(ProductRequest request,String sku,String name);
 
     ProductResponseDetail update(ProductUpdateRequest request,Long id);
+
+    void active(String suk);
+
+    void inactive(String suk);
+
 
 
 }

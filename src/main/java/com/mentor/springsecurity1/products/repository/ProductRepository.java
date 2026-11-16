@@ -21,4 +21,5 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     boolean existsBySkuAndIdNotAndDeletedAtIsNull(String sku, Long id);
 
+    Optional<Product> findBySkuAndDeletedAtIsNull(String sku);
 }
