@@ -38,6 +38,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/v1/admin/categories/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/api/v1/user/categories/**").hasAnyRole("ADMIN", "USER")
+                        .requestMatchers("/api/v1/admin/products/**").hasAnyRole("ADMIN", "USER")
+                        .requestMatchers("/api/v1/user/products/**").hasAnyRole("ADMIN", "USER")
                         .anyRequest().authenticated()
                 )
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

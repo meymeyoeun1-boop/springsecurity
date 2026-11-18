@@ -17,6 +17,8 @@ public interface ProductMapper {
     @Mapping(target = "category", source = "categoryId")
     Product toEntity(ProductRequest request);
 
+    ProductResponseDetail toProductResponseList(Product product);
+
 
     default Category map(Long categoryId) {
         if (categoryId == null) {

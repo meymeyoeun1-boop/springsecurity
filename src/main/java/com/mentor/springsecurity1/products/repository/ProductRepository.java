@@ -14,6 +14,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findByIdAndDeletedAtIsNull(Long id);
 
+    Optional<Product> findById(Long id);
+
+    boolean existsById(Long id);
+
    boolean existsBySku(String sku);
 
     boolean existsByNameIgnoreCase(String name);

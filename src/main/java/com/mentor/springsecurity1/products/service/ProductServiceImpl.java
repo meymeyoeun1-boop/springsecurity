@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.awt.print.Pageable;
+import java.util.List;
 
 import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
@@ -89,8 +90,8 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void active(String suk) {
-            Product product = productRepository.findBySkuAndDeletedAtIsNull(suk)
+    public void active(String sku) {
+            Product product = productRepository.findBySkuAndDeletedAtIsNull(sku)
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "product not found"));
             product.setStatus(ProductStatus.ACTIVE);
             productRepository.save(product);
@@ -98,12 +99,28 @@ public class ProductServiceImpl implements ProductService {
 
 
     @Override
-    public void inactive(String suk) {
-        Product product = productRepository.findBySkuAndDeletedAtIsNull(suk)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND , "product not found"));
+    public void inactive(String sku) {
+        Product product = productRepository.findBySkuAndDeletedAtIsNull(sku)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "product not found"));
         product.setStatus(ProductStatus.INACTIVE);
         productRepository.save(product);
 
+    }
+
+    @Override
+    public ProductResponseDetail getProductId(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "product not found"));
+        return productMapper.toProductResponseDetail(product);
+    }
+
+    @Override
+    public ProductResponseDetail activateProduct(Long id) {
+        Product product = productRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "product not found"));
+        product.setStatus(ProductStatus.ACTIVE);
+        productRepository.save(product);
+        return productMapper.toProductResponseDetail(product);
     }
 
 

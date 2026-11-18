@@ -29,9 +29,13 @@ public interface ProductService {
 
     ProductResponseDetail update(ProductUpdateRequest request,Long id);
 
-    void active(String suk);
+    void active(String sku);
 
-    void inactive(String suk);
+    void inactive(String sku);
+
+    ProductResponseDetail getProductId(Long id );
+
+    ProductResponseDetail activateProduct(Long id);
 
 
 
