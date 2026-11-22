@@ -46,12 +46,5 @@ public class ProductAdminController {
         return productService.create(request, sku ,name);
     }
 
-    @GetMapping
-    public PageResponse<ProductResponseDetail> list(
-            @PageableDefault(size = 10) Pageable pageable) {
-
-        PageResponse<ProductResponseDetail> response = productService.list(pageable);
-        return response;
-    }
 
 }

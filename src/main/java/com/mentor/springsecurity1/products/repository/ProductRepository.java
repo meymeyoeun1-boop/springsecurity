@@ -29,7 +29,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     Optional<Product> findBySkuAndDeletedAtIsNull(String sku);
 
-    Page<ProductResponse> findAllByDeletedAtIsNullAndStatus(ProductStatus status, Pageable pageable);
+    Page<Product> findAllByDeletedAtIsNullAndStatus(ProductStatus status, Pageable pageable);
 
-    Optional<Product> findByIdAndDeletedAtIsNullAndStatus(ProductStatus status, Long pageable);
+    Optional<Product> findByIdAndDeletedAtIsNullAndStatus(ProductStatus status ,Long id);
 }

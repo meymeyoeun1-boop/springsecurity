@@ -6,7 +6,7 @@ import com.mentor.springsecurity1.products.dto.request.ProductUpdateRequest;
 import com.mentor.springsecurity1.products.dto.response.ProductResponseDetail;
 import com.mentor.springsecurity1.products.entity.ProductStatus;
 
-import java.awt.print.Pageable;
+import org.springframework.data.domain.Pageable;
 
 
 

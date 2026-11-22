@@ -1,5 +1,6 @@
 package com.mentor.springsecurity1.products.service;
 
+
 import com.mentor.springsecurity1.Share.PageResponse;
 import com.mentor.springsecurity1.category.repository.CategoryRepository;
 import com.mentor.springsecurity1.products.dto.request.ProductRequest;
@@ -11,12 +12,14 @@ import com.mentor.springsecurity1.products.mapper.ProductMapper;
 import com.mentor.springsecurity1.products.repository.ProductRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.awt.print.Pageable;
+import org.springframework.data.domain.Pageable;
+
 
 @Service
 @RequiredArgsConstructor
@@ -123,8 +126,8 @@ public class ProductServiceImpl implements ProductService {
     @Transactional
     @Override
     public PageResponse<ProductRequest> listUserSide(ProductStatus status , Pageable pageable) {
-
-        return null;
+        Page<Product> productPage = productRepository.findAllByDeletedAtIsNullAndStatus(ProductStatus.ACTIVE, pageable);
+        return PageResponse.of(productPage, productMapper::toResponse);
     }
 
     @Override
