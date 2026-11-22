@@ -3,9 +3,8 @@ package com.mentor.springsecurity1.products.service;
 import com.mentor.springsecurity1.Share.PageResponse;
 import com.mentor.springsecurity1.products.dto.request.ProductRequest;
 import com.mentor.springsecurity1.products.dto.request.ProductUpdateRequest;
-import com.mentor.springsecurity1.products.dto.response.ProductResponse;
 import com.mentor.springsecurity1.products.dto.response.ProductResponseDetail;
-import org.springframework.data.domain.Page;
+import com.mentor.springsecurity1.products.entity.ProductStatus;
 
 import java.awt.print.Pageable;
 
@@ -36,6 +35,10 @@ public interface ProductService {
     ProductResponseDetail getProductId(Long id );
 
     ProductResponseDetail activateProduct(Long id);
+
+    PageResponse<ProductRequest> listUserSide(ProductStatus status, Pageable pageable);
+
+    ProductRequest getId(ProductStatus status, Long id);
 
 
 

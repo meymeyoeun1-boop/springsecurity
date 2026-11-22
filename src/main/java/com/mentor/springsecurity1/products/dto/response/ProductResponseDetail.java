@@ -1,18 +1,18 @@
 package com.mentor.springsecurity1.products.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Locale;
 
-public record ProductResponseDetail(Long id,
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ProductResponseDetail(String sku,
                                     String name,
-                                    String sku,
-                                    String stockKeepingUnit,
                                     BigDecimal price,
-                                    @JsonProperty("categoryIds")Long categoryId,
+                                    String status,
                                     String categoryName,
-                                    Integer stock,
-                                    LocalDateTime createdAt) {
+                                    @JsonProperty("category") Long categoryId,
+                                    LocalDateTime createdAt
+) {
 }

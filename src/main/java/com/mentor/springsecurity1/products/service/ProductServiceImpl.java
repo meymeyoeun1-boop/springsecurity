@@ -17,9 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.awt.print.Pageable;
-import java.util.List;
-
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
 
 @Service
 @RequiredArgsConstructor
@@ -64,7 +61,7 @@ public class ProductServiceImpl implements ProductService {
         if(productRepository.existsBySku(sku)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Sku is already exits");
         }
-        if(productRepository.existsByNameIgnoreCase(newProduct.getName())){
+        if(productRepository.existsByNameIgnoreCase(name)){
             throw new ResponseStatusException(HttpStatus.CONFLICT, "product name already exits");
         }
         Product savedProduct = productRepository.save(newProduct);
@@ -121,6 +118,20 @@ public class ProductServiceImpl implements ProductService {
         product.setStatus(ProductStatus.ACTIVE);
         productRepository.save(product);
         return productMapper.toProductResponseDetail(product);
+    }
+
+    @Transactional
+    @Override
+    public PageResponse<ProductRequest> listUserSide(ProductStatus status , Pageable pageable) {
+
+        return null;
+    }
+
+    @Override
+    public ProductRequest getId(ProductStatus status, Long id) {
+        Product data = productRepository.findByIdAndDeletedAtIsNullAndStatus(ProductStatus.ACTIVE,id)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"Product not found id :" + id));
+        return productMapper.toResponse(data);
     }
 
 

@@ -12,12 +12,16 @@ public interface ProductMapper {
 
     @Mapping(target = "categoryId",source = "category.id")
     @Mapping(target = "categoryName",source = "category.name")
+    @Mapping(target = "sku",  source = "sku")
     ProductResponseDetail toProductResponseDetail(Product product);
 
     @Mapping(target = "category", source = "categoryId")
+    @Mapping(target = "sku", source = "sku")
     Product toEntity(ProductRequest request);
 
     ProductResponseDetail toProductResponseList(Product product);
+
+    ProductRequest toResponse(Product product );
 
 
     default Category map(Long categoryId) {

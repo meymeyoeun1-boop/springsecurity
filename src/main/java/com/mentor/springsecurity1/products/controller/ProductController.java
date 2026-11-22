@@ -32,9 +32,5 @@ public class ProductController {
         productService.inactive(sku);
     }
 
-    @PatchMapping("/{id}/activate")
-    public ProductResponseDetail activateProduct(@PathVariable Long id){
-        return productService.activateProduct(id);
-    }
 
 }
