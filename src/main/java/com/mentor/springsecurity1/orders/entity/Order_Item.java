@@ -1,8 +1,7 @@
-package com.mentor.springsecurity1.order_items.entity;
+package com.mentor.springsecurity1.orders.entity;
 
 
 import com.mentor.springsecurity1.Share.BaseEntity;
-import com.mentor.springsecurity1.orders.entity.Order;
 import com.mentor.springsecurity1.products.entity.Product;
 import jakarta.persistence.*;
 
@@ -21,10 +20,13 @@ import java.math.BigDecimal;
 public class Order_Item extends BaseEntity {
 
     @Column(name ="product_name", nullable = false)
-    private String product_name;
+    private String productName;
 
-    @Column(name= "unit_price", nullable = false)
-    private BigDecimal unit_price;
+    @Column(name= "unit_price", nullable = false,precision = 19,scale = 2)
+    private BigDecimal unitPrice;
+
+    @Column(name = "subtotal", nullable = false, precision = 12, scale = 2)
+    private BigDecimal subtotal;
 
     @Column(nullable = false)
     private Integer quantity;
@@ -37,4 +39,13 @@ public class Order_Item extends BaseEntity {
     @JoinColumn(name = "product_id")
     private Product product;
 
+    public BigDecimal getUnitPrice() {
+        return this.unitPrice;
+    }
+
+    public BigDecimal calculateSubtotal() {
+        return unitPrice.multiply(
+                BigDecimal.valueOf(quantity)
+        );
+    }
 }

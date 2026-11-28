@@ -1,4 +1,23 @@
 package com.mentor.springsecurity1.orders.dto.request;
 
-public record OrderRequest() {
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Getter
+@Setter
+public class OrderRequest{
+
+    private String note;
+
+    private String OrderNumber;
+
+    @NotEmpty(message = "Order must contain at least one item ")
+    @Valid
+    private List<OrderItemRequest> orderItems;
 }
