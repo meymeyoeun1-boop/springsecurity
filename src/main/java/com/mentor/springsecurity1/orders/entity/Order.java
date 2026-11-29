@@ -72,6 +72,14 @@ public class Order extends BaseEntity {
     }
     public void calculateTotalAmount() {
 
+        if (discountAmount == null) {
+            discountAmount = BigDecimal.ZERO;
+        }
+
+        if (shippingFee ==null){
+            shippingFee = BigDecimal.ZERO;
+        }
+
         this.subtotal = items.stream()
                 .map(item -> item.getUnitPrice()
                         .multiply(BigDecimal.valueOf(item.getQuantity())))
@@ -80,12 +88,6 @@ public class Order extends BaseEntity {
         this.totalAmount = subtotal
                 .subtract(discountAmount)
                 .add(shippingFee);
-        if (discountAmount.compareTo(BigDecimal.ZERO) > 0) {
-            this.totalAmount = this.totalAmount.add(discountAmount);
-        }
 
-        if (shippingFee ==null){
-            shippingFee = BigDecimal.ZERO;
-        }
     }
 }
