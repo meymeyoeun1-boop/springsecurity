@@ -1,10 +1,11 @@
 package com.mentor.springsecurity1.orders.dto.response;
 
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import com.mentor.springsecurity1.orders.entity.OrderStatus;
+import lombok.*;
+
+import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -12,7 +13,24 @@ import lombok.Setter;
 @AllArgsConstructor
 public class OrderResponse {
 
-    private Integer total_amount;
-    private Integer created_at;
+    private Long id;
+
+    private OrderStatus status;
+
+    private String orderNumber;
+
+    private BigDecimal totalAmount;
+
+    private BigDecimal subtotal;
+
+    private BigDecimal discountAmount;
+
+    private BigDecimal shippingFee;
+
+    private String note;
+
+    private List<OrderItemResponse> items;
+
+
 
 }
