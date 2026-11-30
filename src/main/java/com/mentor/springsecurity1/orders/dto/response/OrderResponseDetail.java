@@ -30,4 +30,5 @@ public class OrderResponseDetail {
     private Long userId;
 
     private List<OrderItemResponse> items;
+
 }
