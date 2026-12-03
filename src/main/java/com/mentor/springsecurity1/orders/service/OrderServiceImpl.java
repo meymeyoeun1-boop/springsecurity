@@ -1,0 +1,79 @@
+package com.mentor.springsecurity1.orders.service;
+
+
+import com.mentor.springsecurity1.orders.dto.request.OrderRequest;
+import com.mentor.springsecurity1.orders.dto.response.OrderResponse;
+import com.mentor.springsecurity1.orders.entity.Order;
+import com.mentor.springsecurity1.orders.entity.OrderStatus;
+import com.mentor.springsecurity1.orders.mapper.OrderMapper;
+import com.mentor.springsecurity1.orders.repository.OrderRepository;
+import com.mentor.springsecurity1.user.repository.UserRepository;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import org.springframework.data.domain.Pageable;
+
+@RequiredArgsConstructor
+@Transactional
+public class OrderServiceImpl implements OrderService {
+
+    private final OrderRepository orderRepository;
+    private final UserRepository userRepository;
+    private final OrderMapper orderMapper;
+
+    @Override
+    @Transactional
+    public OrderResponse createOrder(Long userId, OrderRequest request) {
+       var user = userRepository.findById(userId).
+               orElseThrow(() ->new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+       throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Override
+    public Page<OrderResponse> getOrders(Long userId, OrderStatus orderStatus, Pageable pageable) {
+        if (!userRepository.existsById(userId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        }
+        Page<Order> orders;
+
+        if (orderStatus != null ) {
+            orders = orderRepository.findByUserIdAndStatus(userId,orderStatus,pageable);
+
+        }else {
+            orders = orderRepository
+                    .findByUserId(userId,pageable);
+        }
+        return orders.map(orderMapper::toResponse);
+    }
+
+    @Override
+    public OrderResponse getOrderById(Long orderId) {
+        Order order =  orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+        return null;
+    }
+
+    @Override
+    public OrderResponse cancelOrder(Long orderId, Long userId) {
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+        if(!order.getUser().getId().equals(userId)){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User not allowed to cancel order");
+        }
+        if(order.getStatus() != OrderStatus.PENDING){
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Order has been cancelled");
+        }
+        order.setStatus(OrderStatus.CANCELLED);
+        return null;
+    }
+
+    @Override
+    public Page<OrderResponse> getAllOrders(Long userId, Pageable pageable) {
+        Page<Order> orders = orderRepository.findAll(pageable);
+        return orders.map(orderMapper::toResponse);
+    }
+}

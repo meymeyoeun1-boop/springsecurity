@@ -17,7 +17,7 @@ public class OrderItemResponse {
 
     private String orderNumber;
 
-    private BigDecimal unitPrice;
+    private BigDecimal Price;
 
     private BigDecimal subtotal;
 

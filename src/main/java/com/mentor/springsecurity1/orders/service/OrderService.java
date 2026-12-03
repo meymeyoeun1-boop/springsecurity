@@ -5,10 +5,12 @@ import com.mentor.springsecurity1.orders.dto.request.OrderRequest;
 import com.mentor.springsecurity1.orders.dto.response.OrderResponse;
 import com.mentor.springsecurity1.orders.entity.OrderStatus;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
 
-import java.awt.print.Pageable;
 
+import org.springframework.data.domain.Pageable;
+
+@Service
 public interface OrderService {
 
 

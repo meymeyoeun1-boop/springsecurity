@@ -1,5 +1,6 @@
 package com.mentor.springsecurity1.orders.repository;
 
+import com.mentor.springsecurity1.orders.dto.response.OrderResponseDetail;
 import com.mentor.springsecurity1.orders.entity.Order;
 import com.mentor.springsecurity1.orders.entity.OrderStatus;
 import org.springframework.data.domain.Page;
@@ -21,5 +22,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     boolean existsByOrderNumber(String orderNumber);
 
     Optional<Order> findByOrderNumber(String orderNumber);
+
 
 }
