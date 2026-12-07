@@ -27,6 +27,7 @@ public class OrderItemResponse {
 
     private Long productId;
 
+    private String productImage;
 
 
 }

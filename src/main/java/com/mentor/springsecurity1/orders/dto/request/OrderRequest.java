@@ -15,6 +15,8 @@ public class OrderRequest{
 
     private String note;
 
+    private String status;
+
     private String OrderNumber;
 
     @NotEmpty(message = "Order must contain at least one item ")

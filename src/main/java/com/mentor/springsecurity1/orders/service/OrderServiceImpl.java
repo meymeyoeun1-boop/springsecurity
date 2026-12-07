@@ -3,13 +3,16 @@ package com.mentor.springsecurity1.orders.service;
 
 import com.mentor.springsecurity1.orders.dto.request.OrderRequest;
 import com.mentor.springsecurity1.orders.dto.response.OrderResponse;
+import com.mentor.springsecurity1.orders.dto.response.OrderResponseDetail;
 import com.mentor.springsecurity1.orders.entity.Order;
 import com.mentor.springsecurity1.orders.entity.OrderStatus;
 import com.mentor.springsecurity1.orders.mapper.OrderMapper;
 import com.mentor.springsecurity1.orders.repository.OrderRepository;
 import com.mentor.springsecurity1.user.repository.UserRepository;
+import jakarta.transaction.SystemException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -33,6 +36,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public Page<OrderResponse> getOrders(Long userId, OrderStatus orderStatus, Pageable pageable) {
         if (!userRepository.existsById(userId)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
@@ -50,6 +54,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public OrderResponse getOrderById(Long orderId) {
         Order order =  orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
@@ -57,6 +62,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public OrderResponse cancelOrder(Long orderId, Long userId) {
 
         Order order = orderRepository.findById(orderId)
@@ -72,8 +78,37 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
+    @Transactional
     public Page<OrderResponse> getAllOrders(Long userId, Pageable pageable) {
         Page<Order> orders = orderRepository.findAll(pageable);
         return orders.map(orderMapper::toResponse);
     }
+
+    @SneakyThrows
+    @Override
+    @Transactional
+    public Page<OrderResponseDetail> adminList(Long filterUserId, String orderStatus, Pageable pageable) {
+        OrderStatus status = orderMapper.mapStringToOrderStatus(orderStatus);
+
+        Page<Order> orders;
+        if (filterUserId != null && status != null) {
+            orders = orderRepository.findByUserIdAndStatus(filterUserId, status, pageable);
+        } else if (filterUserId != null) {
+            orders = orderRepository.findByUserId(filterUserId, pageable);
+        } else if (status != null) {
+            orders = orderRepository.findByStatus(status,pageable);
+        } else {
+            orders = orderRepository.findAll(pageable);
+        }
+
+        return orders.map(orderMapper::mapDetail);
+    }
+
+    @Override
+    public OrderResponseDetail adminView(Long id)  {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Order not found"));
+            return orderMapper.mapDetail(order);
+    }
+
 }

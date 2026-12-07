@@ -17,6 +17,8 @@ public class OrderResponse {
 
     private OrderStatus status;
 
+    private String userName;
+
     private String orderNumber;
 
     private BigDecimal totalAmount;
@@ -28,6 +30,10 @@ public class OrderResponse {
     private BigDecimal shippingFee;
 
     private String note;
+
+    private String paymentMethod;
+
+    private String paymentStatus;
 
     private List<OrderItemResponse> items;
 

@@ -5,6 +5,9 @@ import com.mentor.springsecurity1.Share.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import com.mentor.springsecurity1.user.entity.User;
+import jakarta.persistence.Column;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -30,6 +33,10 @@ public class Order extends BaseEntity {
     @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal totalAmount;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_status", length = 20)
+    private PaymentStatus paymentStatus;
+
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Payment payment;
 
@@ -45,12 +52,19 @@ public class Order extends BaseEntity {
     @Builder.Default
     private BigDecimal shippingFee = BigDecimal.ZERO;
 
+    @Column(name = "shipping_full_name", nullable = false, length = 100)
+    private String shippingFullName;
+
+
     @Column(columnDefinition = "TEXT")
     private String note;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderItem> orderItems = new ArrayList<>();
 
     @OneToMany(
             mappedBy = "order",
@@ -60,13 +74,13 @@ public class Order extends BaseEntity {
 
     )
     @Builder.Default
-    private List<Order_Item> items = new ArrayList<>();
+    private List<OrderItem> items = new ArrayList<>();
 
-    public void addItem(Order_Item item) {
+    public void addItem(OrderItem item) {
         items.add(item);
         item.setOrder(this);
     }
-    public void removeItem(Order_Item item) {
+    public void removeItem(OrderItem item) {
         items.remove(item);
         item.setOrder(null);
     }

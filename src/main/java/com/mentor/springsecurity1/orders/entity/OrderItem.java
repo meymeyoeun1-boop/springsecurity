@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Order_Item extends BaseEntity {
+public class OrderItem extends BaseEntity {
 
     @Column(name ="product_name", nullable = false)
     private String productName;
