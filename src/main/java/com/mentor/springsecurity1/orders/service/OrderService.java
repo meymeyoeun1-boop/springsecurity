@@ -2,10 +2,12 @@ package com.mentor.springsecurity1.orders.service;
 
 
 import com.mentor.springsecurity1.orders.dto.request.OrderRequest;
+import com.mentor.springsecurity1.orders.dto.request.OrderRequestUpdate;
 import com.mentor.springsecurity1.orders.dto.response.OrderResponse;
 import com.mentor.springsecurity1.orders.dto.response.OrderResponseDetail;
 import com.mentor.springsecurity1.orders.entity.OrderStatus;
 import jakarta.transaction.SystemException;
+import org.springframework.data.crossstore.ChangeSetPersister;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +31,8 @@ public interface OrderService {
     Page<OrderResponseDetail> adminList(Long filterUserId, String orderStatus, Pageable pageable);
 
     OrderResponseDetail adminView(Long id) throws SystemException;
+
+    OrderResponseDetail adminUpdateStatus(Long id , OrderRequestUpdate requestUpdate) throws ChangeSetPersister.NotFoundException;
 
 
 

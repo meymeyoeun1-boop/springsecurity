@@ -6,6 +6,7 @@ import com.mentor.springsecurity1.orders.dto.response.OrderResponseDetail;
 import com.mentor.springsecurity1.orders.entity.Order;
 import com.mentor.springsecurity1.orders.entity.OrderItem;
 import com.mentor.springsecurity1.orders.entity.OrderStatus;
+import com.mentor.springsecurity1.orders.entity.PaymentStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -50,6 +51,18 @@ public interface OrderMapper {
     @Named("orderStatusToString")
     default String mapOrderStatusToString(OrderStatus status) {
         return status != null ? status.name() : null;
+    }
+
+    @Named("stringToPaymentStatus")
+    default PaymentStatus mapStringToPaymentStatus(String paymentStatus) {
+        if (paymentStatus == null || paymentStatus.isBlank()) {
+            return null;
+        }
+        try {
+            return PaymentStatus.valueOf(paymentStatus.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid Payment Status: " + paymentStatus);
+        }
     }
 
 
