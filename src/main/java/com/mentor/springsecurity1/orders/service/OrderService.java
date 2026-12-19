@@ -38,7 +38,7 @@ public interface OrderService {
 
     OrderResponseDetail adminUpdateStatus(Long id , OrderRequestUpdate requestUpdate) throws ChangeSetPersister.NotFoundException;
 
-    Page<OrderResponse>  list(Metadata metadata , Pageable pageable);
+    Page<OrderResponse>  list(MetadataRequest metadata , Pageable pageable);
 
     OrderResponse view(Metadata metadata , Long id,Long userId);
 

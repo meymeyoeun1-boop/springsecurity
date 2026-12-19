@@ -169,8 +169,9 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    public Page<OrderResponse> list(Metadata metadata, Pageable pageable) {
-        return null;
+    public Page<OrderResponse> list(MetadataRequest metadata, Pageable pageable) {
+        return orderRepository.findByUserId(metadata.getUserId(),pageable)
+                .map(orderMapper::fromOrder);
     }
 
 
