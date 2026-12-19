@@ -1,29 +1,32 @@
 package com.mentor.springsecurity1.orders.service;
 
 
+import com.mentor.springsecurity1.orders.dto.request.MetadataRequest;
 import com.mentor.springsecurity1.orders.dto.request.OrderRequest;
 import com.mentor.springsecurity1.orders.dto.request.OrderRequestUpdate;
 import com.mentor.springsecurity1.orders.dto.response.OrderResponse;
 import com.mentor.springsecurity1.orders.dto.response.OrderResponseDetail;
+import com.mentor.springsecurity1.orders.entity.Address;
 import com.mentor.springsecurity1.orders.entity.Order;
 import com.mentor.springsecurity1.orders.entity.OrderStatus;
-import com.mentor.springsecurity1.orders.entity.PaymentStatus;
 import com.mentor.springsecurity1.orders.mapper.OrderMapper;
+import com.mentor.springsecurity1.orders.repository.AddressRepository;
 import com.mentor.springsecurity1.orders.repository.OrderRepository;
-import com.mentor.springsecurity1.payments.entity.Payment;
+import com.mentor.springsecurity1.user.entity.User;
+import com.mentor.springsecurity1.user.repository.RoleRepository;
 import com.mentor.springsecurity1.user.repository.UserRepository;
-import jakarta.transaction.SystemException;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
-import org.springframework.data.crossstore.ChangeSetPersister;
+import org.hibernate.boot.Metadata;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import org.springframework.data.domain.Pageable;
 
-import static org.springframework.data.jpa.domain.AbstractPersistable_.id;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 @Transactional
@@ -32,6 +35,8 @@ public class OrderServiceImpl implements OrderService {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final OrderMapper orderMapper;
+    private final AddressRepository addressRepository;
+    private final RoleRepository roleRepository;
 
     @Override
     @Transactional
@@ -56,7 +61,7 @@ public class OrderServiceImpl implements OrderService {
             orders = orderRepository
                     .findByUserId(userId,pageable);
         }
-        return orders.map(orderMapper::toResponse);
+        return orders.map(orderMapper::fromOrder);
     }
 
     @Override
@@ -87,23 +92,46 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     public Page<OrderResponse> getAllOrders(Long userId, Pageable pageable) {
         Page<Order> orders = orderRepository.findAll(pageable);
-        return orders.map(orderMapper::toResponse);
+        return orders.map(orderMapper::fromOrder);
+    }
+
+    @Override
+    public Page<OrderResponseDetail> adminList(UUID filterUserId, String orderStatus, Pageable pageable) {
+        return null;
     }
 
     @SneakyThrows
-    @Override
     @Transactional
-    public Page<OrderResponseDetail> adminList(Long filterUserId, String orderStatus, Pageable pageable) {
-        OrderStatus status = orderMapper.mapStringToOrderStatus(orderStatus);
+    public Page<OrderResponseDetail> adminList(
+            Long filterUserId,
+            String orderStatus,
+            Pageable pageable
+    ) {
+        OrderStatus status =
+                orderMapper.mapStringToOrderStatus(orderStatus);
 
         Page<Order> orders;
+
         if (filterUserId != null && status != null) {
-            orders = orderRepository.findByUserIdAndStatus(filterUserId, status, pageable);
+
+            orders = orderRepository.findByUserIdAndStatus(
+                    filterUserId, status, pageable
+            );
+
         } else if (filterUserId != null) {
-            orders = orderRepository.findByUserId(filterUserId, pageable);
+
+            orders = orderRepository.findByUserId(
+                    filterUserId, pageable
+            );
+
         } else if (status != null) {
-            orders = orderRepository.findByStatus(status,pageable);
+
+            orders = orderRepository.findByStatus(
+                    status, pageable
+            );
+
         } else {
+
             orders = orderRepository.findAll(pageable);
         }
 
@@ -127,12 +155,42 @@ public class OrderServiceImpl implements OrderService {
 
         }
 
-        if (requestUpdate.getPaymentStatus() !=null && !requestUpdate.getPaymentStatus().isBlank()){
-            PaymentStatus newPaymentStatus = orderMapper.mapStringToPaymentStatus(requestUpdate.getPaymentStatus());
-            order.setPaymentStatus(newPaymentStatus);
+        if (requestUpdate.getOrderStatus() != null
+                && !requestUpdate.getOrderStatus().isBlank()) {
+
+            OrderStatus status = orderMapper.mapStringToOrderStatus(
+                    requestUpdate.getOrderStatus()
+            );
+
+            order.setStatus(status);
         }
         Order updatedOrder = orderRepository.save(order);
         return orderMapper.mapDetail(updatedOrder);
+    }
+
+    @Override
+    public Page<OrderResponse> list(Metadata metadata, Pageable pageable) {
+        return null;
+    }
+
+
+
+    @Override
+    public OrderResponse view(Metadata metadata, Long id,Long userId) {
+        Order order = orderRepository.findByIdAndUserId(id,userId)
+                .orElseThrow(() -> new RuntimeException("Order not found" + id));
+        return orderMapper.fromOrder(order);
+    }
+
+   @Transactional
+   @Override
+    public OrderResponse checkout(MetadataRequest metadata, OrderRequest request) {
+        Long userId = metadata.getUserId();
+        User user = userRepository.getReferenceById(userId);
+
+        Address address = addressRepository.findByAddressIdAndUserId(request.getAddressId().getAddressId(),userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Address not found"));
+        return null;
     }
 
 

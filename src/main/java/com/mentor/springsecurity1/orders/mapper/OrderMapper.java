@@ -20,11 +20,12 @@ public interface OrderMapper {
     @Mapping(target = "items", source = "items")
     @Mapping(target = "paymentMethod", source = "payment.method")
     @Mapping(target = "paymentStatus", source = "payment.status")
-    OrderResponse toResponse(Order order);
+    OrderResponse fromOrder(Order order);
 
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "productName", source = "product.name")
     @Mapping(target = "productImage", ignore = true)
+    @Mapping(target = "currency", ignore = true)
     OrderItemResponse fromOrderItem(OrderItem orderItem);
 
     @Mapping(target = "userId",source = "user.id")
@@ -34,6 +35,7 @@ public interface OrderMapper {
     @Mapping(target = "subtotal", source = "subtotal")
     @Mapping(target = "discountAmount", source = "discountAmount")
     @Mapping(target = "status", source = "status", qualifiedByName = "orderStatusToString")
+    @Mapping(target = "paidAt", expression = "java(mapPaidAt(order))")
     OrderResponseDetail mapDetail(Order order);
 
     @Named("stringToOrderStatus")
@@ -53,6 +55,11 @@ public interface OrderMapper {
         return status != null ? status.name() : null;
     }
 
+    @Named("paymentStatusToString")
+    default String mapPaymentStatusToString(PaymentStatus paymentStatus) {
+        return paymentStatus != null ? paymentStatus.name() : null;
+    }
+
     @Named("stringToPaymentStatus")
     default PaymentStatus mapStringToPaymentStatus(String paymentStatus) {
         if (paymentStatus == null || paymentStatus.isBlank()) {
@@ -65,8 +72,18 @@ public interface OrderMapper {
         }
     }
 
-
-
+    default String mapPaymentMethod(Order order) {
+        if (order == null || order.getPayment() == null || order.getPayment().getStatus() == null) {
+            return null;
+        }
+        return order.getPayment().getStatus();
+    }
+    default Integer mapPaidAt(Order order) {
+        if (order == null || order.getPayment() == null) {
+            return null;
+        }
+        return order.getPayment().getPaidAt();
+    }
 
 
 }

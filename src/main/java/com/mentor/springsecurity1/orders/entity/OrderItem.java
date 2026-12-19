@@ -9,6 +9,8 @@ import lombok.*;
 
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -21,6 +23,8 @@ public class OrderItem extends BaseEntity {
 
     @Column(name ="product_name", nullable = false)
     private String productName;
+
+    private OrderStatus status;
 
     @Column(name= "unit_price", nullable = false,precision = 19,scale = 2)
     private BigDecimal unitPrice;
@@ -38,6 +42,7 @@ public class OrderItem extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")
     private Product product;
+
 
     public BigDecimal getUnitPrice() {
         return this.unitPrice;

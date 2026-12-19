@@ -4,6 +4,7 @@ import com.mentor.springsecurity1.Share.BaseEntity;
 import com.mentor.springsecurity1.orders.entity.Order;
 import jakarta.persistence.*;
 import lombok.*;
+import org.mapstruct.InheritConfiguration;
 
 import java.math.BigDecimal;
 
@@ -16,6 +17,8 @@ import java.math.BigDecimal;
 @Builder
 public class Payment extends BaseEntity {
 
+
+
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
@@ -27,5 +30,6 @@ public class Payment extends BaseEntity {
     @JoinColumn(name = "order_id")
     private Order order;
 
+    private Integer PaidAt;
 
 }

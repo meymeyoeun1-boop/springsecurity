@@ -37,6 +37,8 @@ public class OrderResponseDetail {
 
     private Long userId;
 
+    private Integer paidAt;
+
     private List<OrderItemResponse> items;
 
 }

@@ -29,5 +29,8 @@ public class OrderItemResponse {
 
     private String productImage;
 
+    private String currency;
+
+
 
 }

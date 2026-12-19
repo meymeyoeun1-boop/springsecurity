@@ -8,8 +8,11 @@ import com.mentor.springsecurity1.user.entity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import org.hibernate.boot.Metadata;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,6 +58,23 @@ public class Order extends BaseEntity {
     @Column(name = "shipping_full_name", nullable = false, length = 100)
     private String shippingFullName;
 
+    @Column(name = "shipping_phone", nullable = false, length = 20)
+    private String shippingPhone;
+
+    @Column(name = "shipping_address_line", nullable = false)
+    private String shippingAddressLine;
+
+    @Column(name = "shipping_address_Id", nullable = false)
+    private Integer shippingAddressId;
+
+    @Column(name = "shipping_city", nullable = false, length = 100)
+    private String shippingCity;
+
+    @Column(name = "shipping_province", length = 100)
+    private String shippingProvince;
+
+    @Column(name = "shipping_postal_code", length = 20)
+    private String shippingPostalCode;
 
     @Column(columnDefinition = "TEXT")
     private String note;
@@ -75,6 +95,7 @@ public class Order extends BaseEntity {
     )
     @Builder.Default
     private List<OrderItem> items = new ArrayList<>();
+
 
     public void addItem(OrderItem item) {
         items.add(item);
@@ -104,4 +125,37 @@ public class Order extends BaseEntity {
                 .add(shippingFee);
 
     }
+
+    @PreUpdate
+    void preUpdate() {
+        this.updatedAt = Instant.now();
+    }
+
+    @PrePersist
+    void prePersist() {
+        this.createdAt = LocalDateTime.from(Instant.now());
+        this.updatedAt = Instant.now();
+    }
+    public void snapshotAddress(Address address) {
+
+        this.shippingFullName = address.getFullName();
+        this.shippingPhone = address.getPhone();
+        this.shippingAddressId = address.getAddressId();
+        this.shippingAddressLine = address.getAddressLine();
+        this.shippingCity = address.getCity();
+        this.shippingProvince = address.getProvince();
+        this.shippingPostalCode = address.getPostalCode();
+    }
+
+    public void addOrderItem(OrderItem item) {
+        orderItems.add(item);
+        item.setOrder(this);
+        this.totalAmount = this.totalAmount.add(item.getSubtotal());
+    }
+
+    public void Metadata(Metadata metadata,Long userId,String email){
+
+    }
+
+
 }
